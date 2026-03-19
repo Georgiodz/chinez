@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ChineZ">
+<meta name="theme-color" content="#c9a84c">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>ChineZ — Expert IA Brocante</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0d0a;
+    --surface: #1a1712;
+    --card: #211e18;
+    --border: #3a3428;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: #7a6530;
+    --cream: #f2ead8;
+    --text: #e8dfc8;
+    --muted: #8a7f68;
+    --red: #c0392b;
+    --green: #2ecc71;
+    --radius: 16px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201,168,76,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ====== SETUP SCREEN ====== */
+  #setup-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem 1.5rem;
+    padding-top: calc(2rem + var(--safe-top));
+  }
+
+  #setup-screen.hidden { display: none; }
+
+  .setup-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.2rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: -1px;
+  }
+  .setup-logo span { color: var(--cream); }
+
+  .setup-subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: center;
+    max-width: 300px;
+    line-height: 1.6;
+  }
+
+  .setup-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .setup-box label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+
+  .setup-box input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    font-size: 0.9rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .setup-box input:focus { outline: none; border-color: var(--gold); }
+
+  .setup-hint { margin-top: 0.6rem; font-size: 0.72rem; color: var(--muted); }
+
+  .btn-gold {
+    width: 100%;
+    max-width: 400px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    border: none;
+    border-radius: 12px;
+    padding: 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0f0d0a;
+    cursor: pointer;
+    transition: all 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .btn-gold:active { transform: scale(0.98); opacity: 0.9; }
+
+  /* ====== HEADER ====== */
+  header {
+    padding: 1rem 1.2rem;
+    padding-top: calc(1rem + var(--safe-top));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(15,13,10,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  .logo span { color: var(--cream); }
+
+  .header-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--green);
+    background: rgba(46,204,113,0.1);
+    border: 1px solid rgba(46,204,113,0.2);
+    border-radius: 20px;
+    padding: 0.3rem 0.75rem;
+  }
+
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .btn-settings {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    padding: 0.4rem 0.65rem;
+    cursor: pointer;
+    font-size: 0.75rem;
+    -webkit-appearance: none;
+  }
+
+  /* ====== MAIN ====== */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 1.2rem 1rem;
+    padding-bottom: calc(4rem + var(--safe-bottom));
+  }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upload-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(201,168,76,0.04) 0%, transparent 70%);
+  }
+
+  .upload-zone:active { border-color: var(--gold-dim); background: #25201a; }
+
+  .upload-icon { font-size: 2.8rem; margin-bottom: 0.8rem; display: block; }
+  .upload-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--cream); margin-bottom: 0.4rem; }
+  .upload-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 1.2rem; }
+
+  .btn-upload {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.4rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #0f0d0a;
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+
+  .btn-upload:active { opacity: 0.85; transform: scale(0.97); }
+
+  #file-input { display: none; }
+
+  /* Camera button */
+  .camera-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .btn-cam {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.9rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--text);
+    cursor: pointer;
+    -webkit-appearance: none;
+    transition: all 0.2s;
+  }
+
+  .btn-cam:active { border-color: var(--gold-dim); background: var(--card); }
+
+  /* Preview */
+  .preview-section { display: none; margin-top: 1.2rem; animation: fadeUp 0.3s ease; }
+  .preview-section.visible { display: block; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .preview-img-wrap {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+  }
+
+  .preview-img-wrap img {
+    width: 100%;
+    max-height: 320px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .img-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 1rem;
+    background: linear-gradient(to top, rgba(0,0,0,0.75), transparent);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .img-name { font-size: 0.72rem; color: rgba(255,255,255,0.5); }
+
+  .btn-analyze {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--gold);
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem 1.3rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #0f0d0a;
+    cursor: pointer;
+    -webkit-appearance: none;
+  }
+
+  .btn-analyze:active { opacity: 0.85; }
+  .btn-analyze:disabled { opacity: 0.4; }
+
+  /* Loading */
+  .loading-state { display: none; text-align: center; padding: 3rem 1rem; animation: fadeUp 0.3s ease; }
+  .loading-state.visible { display: block; }
+
+  .loading-ring {
+    width: 50px; height: 50px;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1.2rem;
+  }
+
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  .loading-text { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--cream); margin-bottom: 0.4rem; }
+  .loading-sub { font-size: 0.8rem; color: var(--muted); }
+
+  /* Error */
+  .error-box {
+    display: none;
+    background: rgba(192,57,43,0.08);
+    border: 1px solid rgba(192,57,43,0.25);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    color: #e74c3c;
+    font-size: 0.84rem;
+    margin-top: 1rem;
+    animation: fadeUp 0.3s ease;
+  }
+  .error-box.visible { display: block; }
+
+  /* Result */
+  .result-card { display: none; margin-top: 1.2rem; animation: fadeUp 0.4s ease; }
+  .result-card.visible { display: block; }
+
+  .result-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
+  .result-title { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--cream); flex: 1; }
+
+  .rarity-badge {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+  }
+  .rarity-rare { background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.4); color: var(--gold); }
+  .rarity-uncommon { background: rgba(52,152,219,0.12); border: 1px solid rgba(52,152,219,0.3); color: #5dade2; }
+  .rarity-common { background: rgba(128,128,128,0.12); border: 1px solid rgba(128,128,128,0.2); color: var(--muted); }
+
+  .verdict-box { border-radius: 12px; padding: 1.1rem; margin-bottom: 0.75rem; border-left: 3px solid; }
+  .verdict-deal { background: rgba(46,204,113,0.08); border-color: var(--green); }
+  .verdict-neutral { background: rgba(241,196,15,0.06); border-color: #f1c40f; }
+  .verdict-pass { background: rgba(192,57,43,0.08); border-color: var(--red); }
+
+  .verdict-icon { font-size: 1.3rem; margin-bottom: 0.25rem; display: block; }
+  .verdict-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 0.25rem; }
+  .verdict-text { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.75rem; }
+
+  .info-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.9rem;
+  }
+  .info-block.full { grid-column: 1 / -1; }
+
+  .info-label { font-size: 0.65rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 0.35rem; }
+  .info-value { font-size: 0.86rem; color: var(--text); line-height: 1.5; }
+  .price-range { font-family: 'Playfair Display', serif; font-size: 1.35rem; color: var(--gold); font-weight: 700; }
+  .analysis-text { font-size: 0.84rem; color: var(--muted); line-height: 1.7; }
+
+  .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1.2rem; }
+
+  .btn-secondary {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    color: var(--text);
+    cursor: pointer;
+    -webkit-appearance: none;
+    transition: all 0.2s;
+  }
+  .btn-secondary:active { border-color: var(--gold-dim); color: var(--gold); }
+
+  /* History */
+  .history-section { margin-top: 1.5rem; }
+  .sep { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--cream);
+    margin-bottom: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-count {
+    background: var(--border);
+    border-radius: 20px;
+    padding: 0.15rem 0.55rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .history-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+
+  .history-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .history-item:active { border-color: var(--gold-dim); transform: scale(0.97); }
+
+  .history-thumb { width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+  .history-meta { padding: 0.5rem; }
+  .history-name { font-size: 0.72rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 0.15rem; }
+  .history-price { font-size: 0.68rem; color: var(--gold-dim); }
+
+  /* Install banner */
+  .install-banner {
+    display: none;
+    background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.05));
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.5;
+    animation: fadeUp 0.4s ease;
+  }
+  .install-banner.visible { display: block; }
+  .install-banner strong { color: var(--gold); }
+  .install-close { float: right; background: none; border: none; color: var(--muted); font-size: 1rem; cursor: pointer; margin-left: 0.5rem; }
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup-screen">
+  <div class="setup-logo">Chine<span>Z</span></div>
+  <p class="setup-subtitle">Ton expert IA pour les vides-greniers.<br>Entre ta clé API Anthropic pour commencer.</p>
+  <div class="setup-box">
+    <label>Clé API Anthropic</label>
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+    <p class="setup-hint">🔒 Stockée uniquement sur ton appareil, jamais envoyée ailleurs.</p>
+  </div>
+  <button class="btn-gold" onclick="saveKey()">Entrer dans l'appli →</button>
+  <p style="font-size:0.7rem;color:var(--muted);text-align:center;max-width:280px;line-height:1.6">
+    Pas encore de clé ? Crée-en une sur<br>
+    <a href="https://console.anthropic.com" target="_blank" style="color:var(--gold-dim)">console.anthropic.com</a>
+  </p>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="logo">Chine<span>Z</span></div>
+    <div class="header-badge"><div class="dot"></div>IA active</div>
+    <button class="btn-settings" onclick="showSettings()">⚙</button>
+  </header>
+
+  <main>
+    <!-- Install hint -->
+    <div class="install-banner" id="install-banner">
+      <button class="install-close" onclick="this.parentElement.classList.remove('visible')">✕</button>
+      📲 <strong>Installer l'appli :</strong> Appuie sur <strong>Partager</strong> dans Safari puis <strong>"Sur l'écran d'accueil"</strong> pour l'avoir comme une vraie app !
+    </div>
+
+    <!-- Upload -->
+    <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-gallery').click()">
+      <span class="upload-icon">🔍</span>
+      <div class="upload-title">Prends une photo</div>
+      <div class="upload-sub">Appuie pour choisir depuis la galerie</div>
+      <button class="btn-upload" onclick="event.stopPropagation(); document.getElementById('file-gallery').click()">
+        🖼 Galerie photo
+      </button>
+    </div>
+
+    <div class="camera-row">
+      <button class="btn-cam" onclick="document.getElementById('file-camera').click()">
+        📷 Appareil photo
+      </button>
+      <button class="btn-cam" onclick="document.getElementById('file-gallery').click()">
+        🖼 Galerie
+      </button>
+    </div>
+
+    <input type="file" id="file-camera" accept="image/*" capture="environment" onchange="handleFile(event)">
+    <input type="file" id="file-gallery" accept="image/*" onchange="handleFile(event)">
+
+    <!-- Preview -->
+    <div class="preview-section" id="preview-section">
+      <div class="preview-img-wrap">
+        <img id="preview-img" src="" alt="Aperçu">
+        <div class="img-overlay">
+          <span class="img-name" id="img-name"></span>
+          <button class="btn-analyze" id="analyze-btn" onclick="analyzeImage()">
+            🔮 Analyser
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading-state" id="loading-state">
+      <div class="loading-ring"></div>
+      <div class="loading-text">Expert en train d'analyser…</div>
+      <div class="loading-sub">Identification, estimation, rareté…</div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-box" id="error-box"></div>
+
+    <!-- Result -->
+    <div class="result-card" id="result-card"></div>
+
+    <!-- History -->
+    <div class="history-section" id="history-section" style="display:none">
+      <div class="sep"></div>
+      <div class="section-title">
+        Mes analyses
+        <span class="section-count" id="history-count">0</span>
+      </div>
+      <div class="history-grid" id="history-grid"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Désactiver tous les service workers existants
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(reg => reg.unregister());
+    });
+  }
+
+  let apiKey = localStorage.getItem('chinezApiKey') || '';
+  let currentImageBase64 = '';
+  let history = JSON.parse(localStorage.getItem('chinezHistory') || '[]');
+
+  const SYSTEM_PROMPT = `Tu es un expert en histoire de l'art, antiquités, objets de collection et brocante. 
+Tu analyses des photos d'objets avec une précision absolue d'expert-commissaire-priseur.
+
+Pour chaque objet, tu dois retourner un JSON UNIQUEMENT (sans markdown, sans backticks, juste le JSON brut) avec cette structure exacte:
+{
+  "nom": "Nom précis de l'objet",
+  "periode": "Période ou époque estimée",
+  "origine": "Pays ou région d'origine probable",
+  "materiaux": "Matériaux identifiés",
+  "etat": "Très bon / Bon / Moyen / Abîmé",
+  "analyse": "Analyse détaillée de 3-4 phrases: histoire, détails remarquables, ce qui permet l'identification",
+  "prix_min": 15,
+  "prix_max": 80,
+  "prix_unite": "€",
+  "rarete": "rare | uncommon | common",
+  "rarete_explication": "Pourquoi c'est rare, peu courant ou commun",
+  "verdict": "deal | neutral | pass",
+  "verdict_titre": "Titre court du verdict (ex: Belle affaire potentielle !)",
+  "verdict_texte": "Conseil d'achat en 1-2 phrases: à quel prix l'acheter en vide-grenier, pourquoi",
+  "points_forts": ["point 1", "point 2"],
+  "points_attention": ["attention 1"]
+}
+
+Sois précis, honnête et pragmatique. Si tu ne peux pas identifier l'objet avec certitude, donne la meilleure estimation possible.`;
+
+  // Init
+  if (apiKey) {
+    document.getElementById('setup-screen').classList.add('hidden');
+    // Show install hint if not standalone
+    if (!window.navigator.standalone) {
+      document.getElementById('install-banner').classList.add('visible');
+    }
+  }
+  renderHistory();
+
+  function saveKey() {
+    const val = document.getElementById('api-key-input').value.trim();
+    if (!val || val.length < 10) {
+      alert('Clé invalide. Vérifie ta clé API.');
+      return;
+    }
+    apiKey = val;
+    localStorage.setItem('chinezApiKey', val);
+    document.getElementById('setup-screen').classList.add('hidden');
+    if (!window.navigator.standalone) {
+      document.getElementById('install-banner').classList.add('visible');
+    }
+  }
+
+  function showSettings() {
+    document.getElementById('api-key-input').value = apiKey;
+    document.getElementById('setup-screen').classList.remove('hidden');
+  }
+
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      // Compresser l'image à max 1024px
+      const MAX = 1024;
+      let w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+        else { w = Math.round(w * MAX / h); h = MAX; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+      currentImageBase64 = dataUrl.split(',')[1];
+      document.getElementById('preview-img').src = dataUrl;
+      document.getElementById('img-name').textContent = file.name;
+      document.getElementById('preview-section').classList.add('visible');
+      document.getElementById('result-card').classList.remove('visible');
+      document.getElementById('error-box').classList.remove('visible');
+      document.getElementById('loading-state').classList.remove('visible');
+      URL.revokeObjectURL(objectUrl);
+      setTimeout(() => document.getElementById('preview-section').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    };
+    img.src = objectUrl;
+  }
+
+  async function analyzeImage() {
+    if (!apiKey) { showSettings(); return; }
+    if (!currentImageBase64) return;
+
+    const btn = document.getElementById('analyze-btn');
+    btn.disabled = true;
+
+    document.getElementById('loading-state').classList.add('visible');
+    document.getElementById('result-card').classList.remove('visible');
+    document.getElementById('error-box').classList.remove('visible');
+
+    // Scroll to loading
+    setTimeout(() => document.getElementById('loading-state').scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+
+    try {
+      const response = await fetch('/.netlify/functions/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageBase64: currentImageBase64,
+          apiKey: apiKey
+        })
+      });
+
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error?.message || `Erreur ${response.status}`);
+      }
+
+      const data = await response.json();
+      if (data.error) throw new Error(data.error);
+      const rawText = data.content[0].text.trim();
+
+      let result;
+      try {
+        result = JSON.parse(rawText);
+      } catch {
+        const match = rawText.match(/\{[\s\S]*\}/);
+        if (match) result = JSON.parse(match[0]);
+        else throw new Error('Réponse invalide de l\'IA');
+      }
+
+      displayResult(result);
+      saveToHistory(result);
+
+    } catch (err) {
+      document.getElementById('error-box').textContent = '❌ ' + err.message;
+      document.getElementById('error-box').classList.add('visible');
+    }
+
+    document.getElementById('loading-state').classList.remove('visible');
+    btn.disabled = false;
+  }
+
+  function displayResult(r) {
+    const rarityMap = {
+      rare: { cls: 'rarity-rare', label: '✦ Rare' },
+      uncommon: { cls: 'rarity-uncommon', label: '◈ Peu courant' },
+      common: { cls: 'rarity-common', label: '◇ Courant' }
+    };
+    const verdictMap = {
+      deal: { cls: 'verdict-deal', icon: '💰', title: r.verdict_titre || 'Belle affaire !' },
+      neutral: { cls: 'verdict-neutral', icon: '⚖️', title: r.verdict_titre || 'À évaluer' },
+      pass: { cls: 'verdict-pass', icon: '⚠️', title: r.verdict_titre || 'Passer son chemin' }
+    };
+    const rarity = rarityMap[r.rarete] || rarityMap.common;
+    const verdict = verdictMap[r.verdict] || verdictMap.neutral;
+
+    const pointsForts = (r.points_forts || []).map(p => `<li style="margin-bottom:0.25rem">✓ ${p}</li>`).join('');
+    const pointsAtt = (r.points_attention || []).map(p => `<li style="margin-bottom:0.25rem">⚠ ${p}</li>`).join('');
+
+    document.getElementById('result-card').innerHTML = `
+      <div class="result-header">
+        <div class="result-title">${r.nom || 'Objet identifié'}</div>
+        <div class="rarity-badge ${rarity.cls}">${rarity.label}</div>
+      </div>
+
+      <div class="${verdict.cls} verdict-box">
+        <span class="verdict-icon">${verdict.icon}</span>
+        <div class="verdict-title">${verdict.title}</div>
+        <div class="verdict-text">${r.verdict_texte || ''}</div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-block">
+          <div class="info-label">💶 Prix collector</div>
+          <div class="price-range">${r.prix_min}–${r.prix_max}€</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">📅 Période</div>
+          <div class="info-value">${r.periode || '—'}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">🌍 Origine</div>
+          <div class="info-value">${r.origine || '—'}</div>
+        </div>
+        <div class="info-block">
+          <div class="info-label">🏺 État</div>
+          <div class="info-value">${r.etat || '—'}</div>
+        </div>
+        <div class="info-block full">
+          <div class="info-label">🧱 Matériaux</div>
+          <div class="info-value">${r.materiaux || '—'}</div>
+        </div>
+        <div class="info-block full">
+          <div class="info-label">🔬 Analyse experte</div>
+          <div class="analysis-text">${r.analyse || '—'}</div>
+        </div>
+        ${pointsForts ? `<div class="info-block">
+          <div class="info-label">✅ Points forts</div>
+          <ul style="list-style:none;font-size:0.82rem;color:var(--text)">${pointsForts}</ul>
+        </div>` : ''}
+        ${pointsAtt ? `<div class="info-block">
+          <div class="info-label">⚠ Attention</div>
+          <ul style="list-style:none;font-size:0.82rem;color:var(--text)">${pointsAtt}</ul>
+        </div>` : ''}
+        <div class="info-block full">
+          <div class="info-label">💎 Rareté</div>
+          <div class="info-value">${r.rarete_explication || '—'}</div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-secondary" onclick="newAnalysis()">📷 Nouvel objet</button>
+        <button class="btn-secondary" onclick="copyResult()">📋 Copier</button>
+      </div>
+    `;
+
+    document.getElementById('result-card').classList.add('visible');
+    window._lastResult = r;
+    setTimeout(() => document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+  }
+
+  function newAnalysis() {
+    document.getElementById('preview-section').classList.remove('visible');
+    document.getElementById('result-card').classList.remove('visible');
+    document.getElementById('error-box').classList.remove('visible');
+    document.getElementById('file-camera').value = '';
+    document.getElementById('file-gallery').value = '';
+    currentImageBase64 = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function copyResult() {
+    if (!window._lastResult) return;
+    const r = window._lastResult;
+    const text = `${r.nom}\n${r.periode} | ${r.origine}\nPrix: ${r.prix_min}–${r.prix_max}€ | ${r.rarete}\n${r.analyse}\nVerdict: ${r.verdict_titre}`;
+    navigator.clipboard?.writeText(text).then(() => alert('Analyse copiée !')).catch(() => alert('Copie non disponible'));
+  }
+
+  function saveToHistory(result) {
+    const entry = {
+      id: Date.now(),
+      nom: result.nom,
+      prix_min: result.prix_min,
+      prix_max: result.prix_max,
+      thumb: document.getElementById('preview-img').src,
+      verdict: result.verdict,
+      date: new Date().toLocaleDateString('fr-FR')
+    };
+    history.unshift(entry);
+    if (history.length > 30) history = history.slice(0, 30);
+    localStorage.setItem('chinezHistory', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (history.length === 0) return;
+    document.getElementById('history-section').style.display = 'block';
+    document.getElementById('history-count').textContent = history.length;
+    document.getElementById('history-grid').innerHTML = history.map(h => `
+      <div class="history-item" title="${h.nom}">
+        <img class="history-thumb" src="${h.thumb}" alt="${h.nom}" loading="lazy">
+        <div class="history-meta">
+          <div class="history-name">${h.nom}</div>
+          <div class="history-price">${h.prix_min}–${h.prix_max}€</div>
+        </div>
+      </div>
+    `).join('');
+  }
+</script>
+</body>
+</html>
